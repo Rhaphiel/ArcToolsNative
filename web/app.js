@@ -25,6 +25,7 @@
       amount: { maxPure: 980, pure: 15, far: 4, lost: 1 },
       percent: { maxPure: 98, pure: 1.5, far: 0.3, lost: 0.2 },
       offset: 0,
+      speed: 100,
       accent: 'purple',
       opacity: 100,
       singleTested: false,
@@ -38,7 +39,7 @@
       if (!raw) return s;
       const saved = JSON.parse(raw);
       if (!saved || typeof saved !== 'object') return s;
-      if (['play', 'range', 'ladder', 'shards', 'look', 'settings'].includes(saved.tab)) s.tab = saved.tab;
+      if (['play', 'range', 'ladder', 'shards', 'speed', 'look', 'settings'].includes(saved.tab)) s.tab = saved.tab;
       if (['manual', 'allPM', 'custom'].includes(saved.mode)) s.mode = saved.mode;
       if (['amount', 'percent'].includes(saved.distMode)) s.distMode = saved.distMode;
       s.windows = A.sanitizeWindows(saved.windows || s.windows);
@@ -46,6 +47,7 @@
       if (saved.amount) KEYS.forEach((k) => { s.amount[k] = Math.max(0, Math.round(Number(saved.amount[k]) || 0)); });
       if (saved.percent) KEYS.forEach((k) => { s.percent[k] = Math.max(0, Number(saved.percent[k]) || 0); });
       s.offset = Math.max(-200, Math.min(200, Math.round(Number(saved.offset) || 0)));
+      s.speed = Math.max(25, Math.min(200, Math.round(Number(saved.speed) || 100)));
       if (['purple', 'blue', 'rose', 'mint'].includes(saved.accent)) s.accent = saved.accent;
       s.opacity = Math.max(80, Math.min(100, Math.round(Number(saved.opacity) || 100)));
     } catch (err) { /* corrupted storage -> defaults */ }
@@ -92,7 +94,7 @@
 
   /* ---------------- tabs ---------------- */
   function setTab(tab) {
-    if (!['play', 'range', 'ladder', 'shards', 'look', 'settings'].includes(tab)) return;
+    if (!['play', 'range', 'ladder', 'shards', 'speed', 'look', 'settings'].includes(tab)) return;
     state.tab = tab;
     const activeTab = (tab === 'range') ? 'play' : tab;
     $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
@@ -127,6 +129,12 @@
     // offset
     const off = $('#offset-slider');
     if (off) off.value = state.offset;
+    // speed
+    const sp = $('#speed-slider');
+    if (sp) sp.value = state.speed;
+    const sv = $('#speed-value');
+    if (sv) sv.textContent = (state.speed / 100).toFixed(2) + 'x';
+    $$('#speed-presets button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === state.speed));
     // appearance
     document.body.dataset.accent = state.accent;
     $$('#accent-swatches .swatch').forEach((b) => b.classList.toggle('active', b.dataset.accent === state.accent));
@@ -433,6 +441,20 @@
     $('#total-notes').addEventListener('input', onDistInput);
     KEYS.forEach((k) => $('#cnt-' + k).addEventListener('input', onDistInput));
     $('#offset-slider').addEventListener('input', onOffsetInput);
+    $('#speed-slider').addEventListener('input', (ev) => {
+      state.speed = Math.max(25, Math.min(200, Math.round(Number(ev.target.value) || 100)));
+      saveState();
+      syncControlValues();
+      postNative('setSpeed', { rate: state.speed / 100 });
+    });
+    $('#speed-presets').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-speed]');
+      if (!b) return;
+      state.speed = Number(b.dataset.speed);
+      saveState();
+      syncControlValues();
+      postNative('setSpeed', { rate: state.speed / 100 });
+    });
     $('#quick-offsets').addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-offset]');
       if (b) setOffset(Number(b.dataset.offset));
@@ -491,6 +513,7 @@
 
   wire();
   render();
+  postNative('setSpeed', { rate: state.speed / 100 });
 
   // Small debug surface for automated smoke tests; not used by UI.
   window.__arcTools = {
