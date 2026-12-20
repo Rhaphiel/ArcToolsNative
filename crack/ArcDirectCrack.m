@@ -5,6 +5,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 
 @interface ADCFakeReply : NSObject
 @end
@@ -36,12 +37,13 @@ static ptrdiff_t adc_ivar_offset(id self, const char *name) {
 
 static void adc_bypass(id self) {
     if (!self) return;
+    char *base = (char *)(__bridge void *)self;
     // Force the controller into a state accept:generation: considers current & foreground.
     ptrdiff_t o;
-    if ((o = adc_ivar_offset(self, "_closed")) >= 0) *(uint8_t *)((char *)self + o) = 0;
-    if ((o = adc_ivar_offset(self, "_foreground")) >= 0) *(uint8_t *)((char *)self + o) = 1;
-    if ((o = adc_ivar_offset(self, "_verifying")) >= 0) *(uint8_t *)((char *)self + o) = 0;
-    if ((o = adc_ivar_offset(self, "_generation")) >= 0) *(uint64_t *)((char *)self + o) = 1;
+    if ((o = adc_ivar_offset(self, "_closed")) >= 0) *(uint8_t *)(base + o) = 0;
+    if ((o = adc_ivar_offset(self, "_foreground")) >= 0) *(uint8_t *)(base + o) = 1;
+    if ((o = adc_ivar_offset(self, "_verifying")) >= 0) *(uint8_t *)(base + o) = 0;
+    if ((o = adc_ivar_offset(self, "_generation")) >= 0) *(uint64_t *)(base + o) = 1;
     ADCFakeReply *reply = [[ADCFakeReply alloc] init];
     SEL sel = sel_registerName("accept:generation:");
     if ([self respondsToSelector:sel]) {
