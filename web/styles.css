@@ -281,6 +281,10 @@ h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; font-weight: 700; colo
 .settings-item small { font-size: 11px; color: #8b8174; font-weight: 500; }
 .settings-item.danger { color: #a23d45; border-color: #e2c2c1; background: #fbefed; }
 .status-line { font-size: 12px; color: #7c7367; margin: 12px 0 0; }
+.native-card { border: 1px solid #b9a8c9; border-radius: 12px; padding: 11px 12px 10px; margin: 6px 0 12px; background: #f4eff8; }
+.native-card[hidden] { display: none; }
+.native-card h3 { margin: 0; font-size: 15px; color: #3e2f54; }
+.native-card .settings-item { margin-top: 7px; }
 
 .footer { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 30px 12px; border-top: 1px solid rgba(210, 201, 186, .6); font-size: 12.5px; color: #70675c; }
 .footer-right { display: flex; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
