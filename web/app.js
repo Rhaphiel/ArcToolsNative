@@ -94,7 +94,8 @@
   function setTab(tab) {
     if (!['play', 'range', 'ladder', 'shards', 'look', 'settings'].includes(tab)) return;
     state.tab = tab;
-    $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    const activeTab = (tab === 'range') ? 'play' : tab;
+    $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
     $$('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === tab));
     const body = $('#tab-body');
     if (body) body.scrollTop = 0;
@@ -102,7 +103,8 @@
 
   function syncControlValues() {
     // tabs
-    $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+    const activeTab = (state.tab === 'range') ? 'play' : state.tab;
+    $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
     $$('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === state.tab));
     // mode & distribution toggles
     $$('#mode-seg button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
@@ -437,6 +439,7 @@
     });
     $('#reset-offset').addEventListener('click', () => { state.offset = 0; state.singleTested = false; saveState(); updateSingle(); updateDistribution(); });
     $('#goto-range').addEventListener('click', () => { setTab('range'); saveState(); });
+    $('#back-to-play').addEventListener('click', () => { setTab('play'); saveState(); });
     $('#logo-badge').addEventListener('click', () => { if (!hiddenByUser) { setTab('play'); saveState(); } });
 
     KEYS.forEach((k) => {
