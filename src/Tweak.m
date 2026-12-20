@@ -4,6 +4,9 @@
 #import "WebAssets.h"
 #import "JudgeHook.h"
 
+extern void arc_clock_install(void);
+extern void arc_clock_set_rate(double rate);
+
 // Minimal pass-through host view: transparent areas outside WKWebView must not eat game touches.
 @interface ArcPassthroughView : UIView
 @end
@@ -127,6 +130,7 @@
         arc_tools_judge_set_windows([d[@"maxPure"] intValue], [d[@"pure"] intValue], [d[@"far"] intValue], [d[@"lost"] intValue]);
     } else if ([action isEqualToString:@"setSpeed"]) {
         arc_tools_judge_set_speed([d[@"rate"] floatValue]);
+        arc_clock_set_rate([d[@"rate"] floatValue]);
     } else {
         NSLog(@"[ArcTools] bridge %@: %@", action, d);
     }
@@ -170,6 +174,7 @@ __attribute__((constructor))
 static void arcToolsInit(void) {
     NSLog(@"[ArcTools] dylib loaded");
     arc_tools_judge_install();
+    arc_clock_install();
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         arcToolsInstallOverlay();
         // Retry if the foreground scene was not ready yet.
