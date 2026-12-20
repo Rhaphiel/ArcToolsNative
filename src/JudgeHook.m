@@ -19,7 +19,6 @@ static const uint64_t kJudgeEntryOff = 0x93F480ULL;
 static const uint64_t kCommitOff     = 0xAF3040ULL;
 static const uint64_t kCommitLnOff   = 0xAF2E64ULL;
 static const uint64_t kSlotOff       = 0x16BB000ULL;
-static const uint64_t kSlotOrigVA    = 0x10093F480ULL;
 
 static uint64_t gImageBase = 0;
 static _Atomic(bool) gInstalled = false;
