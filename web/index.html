@@ -283,6 +283,17 @@
           <div class="look-grid">
             <section class="card">
               <h2>设置</h2>
+              <div id="native-card" class="native-card" hidden>
+                <div class="card-head">
+                  <h3>游戏内原生</h3>
+                  <span class="tiny-tag">已注入判定核</span>
+                </div>
+                <button id="native-autoplay" class="settings-item" type="button">
+                  <span id="native-autoplay-label">自动打歌：关</span>
+                  <small>点击切换 · 强制 MAX PURE</small>
+                </button>
+                <p class="fine-print">这是原生悬浮窗。修改「判定范围」里的 MAX PURE / PURE / FAR / LOST 会直接改变游戏内判定核；自动打歌开启后整局锁存 NOT SAVED、不计线上成绩。</p>
+              </div>
               <div class="settings-list">
                 <button id="settings-hide" class="settings-item" type="button"><span>隐藏面板</span><small>切回前台恢复</small></button>
                 <button id="settings-reset-range" class="settings-item" type="button"><span>恢复默认判定范围</span><small>25 / 50 / 100 / 120 ms</small></button>
