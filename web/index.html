@@ -34,7 +34,6 @@
 
       <nav id="tabs" class="tabs" aria-label="功能页签">
         <button type="button" class="tab active" data-tab="play">演奏</button>
-        <button type="button" class="tab" data-tab="range">判定范围</button>
         <button type="button" class="tab" data-tab="ladder">爬梯子</button>
         <button type="button" class="tab" data-tab="shards">残片</button>
         <button type="button" class="tab" data-tab="look">外观</button>
@@ -163,8 +162,9 @@
             <section class="card">
               <div class="card-head">
                 <h2>修改判定范围</h2>
-                <span class="tiny-tag">实时生效于模拟</span>
+                <span class="tiny-tag">实时生效于游戏内判定</span>
               </div>
+              <button id="back-to-play" class="text-btn" type="button" style="margin:-4px 0 8px">‹ 返回演奏</button>
               <p class="lead">默认值与 Arcaea 一致（MAX PURE ±25 / PURE ±50 / FAR ±100 / LOST ±120 ms）。拖动滑块或直接输入毫秒，例如把 MAX PURE 从 ±25 改成 ±40。</p>
               <div class="preset-row" id="preset-row">
                 <button type="button" class="preset-btn" data-preset="default">原版 25/50/100/120</button>
