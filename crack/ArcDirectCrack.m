@@ -35,6 +35,11 @@ static ptrdiff_t adc_ivar_offset(id self, const char *name) {
     return iv ? ivar_getOffset(iv) : -1;
 }
 
+static void adc_set_obj(id self, const char *name, id value) {
+    Ivar iv = class_getInstanceVariable([self class], name);
+    if (iv) object_setIvar(self, iv, value);
+}
+
 static void adc_bypass(id self) {
     if (!self) return;
     char *base = (char *)(__bridge void *)self;
@@ -48,10 +53,27 @@ static void adc_bypass(id self) {
     SEL sel = sel_registerName("accept:generation:");
     if ([self respondsToSelector:sel]) {
         ((void (*)(id, SEL, id, uint64_t))objc_msgSend)(self, sel, reply, 1ULL);
-        NSLog(@"[ADCCrack] synthetic verified license accepted (tier=official, featureMask=all)");
     } else {
         NSLog(@"[ADCCrack] accept:generation: not found");
     }
+    // Belt and braces: even if accept rejected the synthetic reply (clock/replay guard etc.),
+    // write the verified controller state directly. This is what the UI and ARCCoreBridge read.
+    adc_set_obj(self, "_status", @"已连接");
+    adc_set_obj(self, "_code", @"");
+    adc_set_obj(self, "_policy", @"official");
+    adc_set_obj(self, "_tier", @"official");
+    adc_set_obj(self, "_irSha256", @"");
+    if ((o = adc_ivar_offset(self, "_featureMask")) >= 0) *(uint32_t *)(base + o) = 0xFFFFFFFFu;
+    if ((o = adc_ivar_offset(self, "_hasSaved")) >= 0) *(uint8_t *)(base + o) = 1;
+    if ((o = adc_ivar_offset(self, "_verifying")) >= 0) *(uint8_t *)(base + o) = 0;
+    if ((o = adc_ivar_offset(self, "_closed")) >= 0) *(uint8_t *)(base + o) = 0;
+    if ((o = adc_ivar_offset(self, "_foreground")) >= 0) *(uint8_t *)(base + o) = 1;
+    if ((o = adc_ivar_offset(self, "_deadline")) >= 0) *(int64_t *)(base + o) = (int64_t)[[NSDate date] timeIntervalSince1970] + 3600;
+    SEL notifySel = sel_registerName("notify");
+    if ([self respondsToSelector:notifySel]) {
+        ((void (*)(id, SEL))objc_msgSend)(self, notifySel);
+    }
+    NSLog(@"[ADCCrack] verified state written: status=已连接 tier=official featureMask=all");
 }
 
 static void adc_verify_saved(id self, SEL _cmd) {
@@ -69,16 +91,18 @@ static void adc_unbind_card(id self, SEL _cmd, id card) {
 __attribute__((constructor))
 static void adc_init(void) {
     NSLog(@"[ADCCrack] loaded");
-    dispatch_async(dispatch_get_main_queue(), ^{
-        Class cls = objc_getClass("ARCLicenseController");
-        if (!cls) { NSLog(@"[ADCCrack] ARCLicenseController not found"); return; }
-        Method m;
-        m = class_getInstanceMethod(cls, sel_registerName("verifySaved"));
-        if (m) method_setImplementation(m, (IMP)adc_verify_saved);
-        m = class_getInstanceMethod(cls, sel_registerName("activateCard:"));
-        if (m) method_setImplementation(m, (IMP)adc_activate_card);
-        m = class_getInstanceMethod(cls, sel_registerName("unbindCard:"));
-        if (m) method_setImplementation(m, (IMP)adc_unbind_card);
-        NSLog(@"[ADCCrack] ARCLicenseController methods hooked");
-    });
+    // ObjC classes from ArcaeaDirect.dylib are already registered at constructor time: hook synchronously.
+    Class cls = objc_getClass("ARCLicenseController");
+    if (!cls) {
+        NSLog(@"[ADCCrack] ARCLicenseController not found at init");
+        return;
+    }
+    Method m;
+    m = class_getInstanceMethod(cls, sel_registerName("verifySaved"));
+    if (m) method_setImplementation(m, (IMP)adc_verify_saved);
+    m = class_getInstanceMethod(cls, sel_registerName("activateCard:"));
+    if (m) method_setImplementation(m, (IMP)adc_activate_card);
+    m = class_getInstanceMethod(cls, sel_registerName("unbindCard:"));
+    if (m) method_setImplementation(m, (IMP)adc_unbind_card);
+    NSLog(@"[ADCCrack] ARCLicenseController methods hooked synchronously");
 }
