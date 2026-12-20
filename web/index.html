@@ -36,6 +36,7 @@
         <button type="button" class="tab active" data-tab="play">演奏</button>
         <button type="button" class="tab" data-tab="ladder">爬梯子</button>
         <button type="button" class="tab" data-tab="shards">残片</button>
+        <button type="button" class="tab" data-tab="speed">变速</button>
         <button type="button" class="tab" data-tab="look">外观</button>
         <button type="button" class="tab" data-tab="settings">设置</button>
       </nav>
@@ -241,6 +242,29 @@
             <div>
               <h2>残片</h2>
               <p>残片计算需要绑定你当前的 Arcaea 存档与曲包/搭档数据；模拟版不读取游戏存档，所以这里先留空，不做假数据。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= 变速 ================= -->
+        <section class="tab-panel" data-panel="speed">
+          <section class="card">
+            <div class="card-head">
+              <h2>变速倍率</h2>
+              <span class="tiny-tag">实时变速</span>
+            </div>
+            <p class="card-note">拖动滑块或点下方倍率，游戏速度会立即改变。1.00x 为原速。</p>
+            <div class="note-row" style="display:flex;align-items:center;gap:14px;margin-top:14px">
+              <input id="speed-slider" type="range" min="25" max="200" step="5" value="100" style="flex:1">
+              <b id="speed-value" style="min-width:78px;text-align:right;font-size:22px">1.00x</b>
+            </div>
+            <div id="speed-presets" class="seg four" style="margin-top:14px">
+              <button type="button" data-speed="50">0.50x</button>
+              <button type="button" data-speed="75">0.75x</button>
+              <button type="button" data-speed="100">1.00x</button>
+              <button type="button" data-speed="125">1.25x</button>
+              <button type="button" data-speed="150">1.50x</button>
+              <button type="button" data-speed="200">2.00x</button>
             </div>
           </section>
         </section>
