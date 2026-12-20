@@ -2,6 +2,7 @@
 #import <WebKit/WebKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import "WebAssets.h"
+#import "JudgeHook.h"
 
 // Minimal pass-through host view: transparent areas outside WKWebView must not eat game touches.
 @interface ArcPassthroughView : UIView
@@ -115,7 +116,17 @@
     if ([action isEqualToString:@"hidePanel"]) {
         [self hideOverlay];
     } else if ([action isEqualToString:@"state"]) {
+        NSDictionary *w = d[@"windows"];
+        if ([w isKindOfClass:NSDictionary.class]) {
+            arc_tools_judge_set_windows([w[@"maxPure"] intValue], [w[@"pure"] intValue], [w[@"far"] intValue], [w[@"lost"] intValue]);
+        }
         NSLog(@"[ArcTools] state from web: %@", d);
+    } else if ([action isEqualToString:@"setAutoplay"]) {
+        arc_tools_judge_set_autoplay([d[@"on"] boolValue]);
+    } else if ([action isEqualToString:@"setWindows"]) {
+        arc_tools_judge_set_windows([d[@"maxPure"] intValue], [d[@"pure"] intValue], [d[@"far"] intValue], [d[@"lost"] intValue]);
+    } else if ([action isEqualToString:@"setSpeed"]) {
+        arc_tools_judge_set_speed([d[@"rate"] floatValue]);
     } else {
         NSLog(@"[ArcTools] bridge %@: %@", action, d);
     }
@@ -158,6 +169,7 @@ static void arcToolsInstallOverlay(void) {
 __attribute__((constructor))
 static void arcToolsInit(void) {
     NSLog(@"[ArcTools] dylib loaded");
+    arc_tools_judge_install();
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         arcToolsInstallOverlay();
         // Retry if the foreground scene was not ready yet.
