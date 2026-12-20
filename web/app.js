@@ -55,6 +55,11 @@
   let state = loadState();
   let hiddenByUser = false;
   let toastTimer = 0;
+  let nativeAutoplay = false;
+
+  function hasNativeBridge() {
+    return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.arcTools);
+  }
 
   function postNative(action, payload) {
     try {
@@ -225,6 +230,15 @@
     }
   }
 
+  function renderNative() {
+    const card = $('#native-card');
+    if (!card) return;
+    const on = hasNativeBridge();
+    card.hidden = !on;
+    const label = $('#native-autoplay-label');
+    if (label) label.textContent = '自动打歌：' + (nativeAutoplay ? '开' : '关');
+  }
+
   function updateSingle() {
     const single = A.classifyOffset(state.offset, state.windows);
     const label = $('#single-label');
@@ -254,6 +268,7 @@
     updateRangeVisuals();
     updateSingle();
     updateDistribution();
+    renderNative();
   }
 
   /* ---------------- Event handlers ---------------- */
@@ -458,6 +473,14 @@
     });
 
     ['#hide-panel-btn', '#footer-hide', '#settings-hide'].forEach((sel) => $(sel).addEventListener('click', hidePanel));
+    const autoBtn = $('#native-autoplay');
+    if (autoBtn) autoBtn.addEventListener('click', () => {
+      if (!hasNativeBridge()) return;
+      nativeAutoplay = !nativeAutoplay;
+      postNative('setAutoplay', { on: nativeAutoplay });
+      renderNative();
+      showToast('自动打歌：' + (nativeAutoplay ? '开（强制 MAX PURE）' : '关'));
+    });
     document.addEventListener('visibilitychange', onVisibilityChange);
     document.addEventListener('webkitvisibilitychange', onVisibilityChange);
     window.addEventListener('focus', () => { if (hiddenByUser) showPanel(); });
