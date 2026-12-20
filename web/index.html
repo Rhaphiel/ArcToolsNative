@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Arcaea Tools · 判定模拟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="scene-bg" aria-hidden="true">
+      <span class="crystal c1"></span><span class="crystal c2"></span><span class="crystal c3"></span>
+      <span class="crystal c4"></span><span class="crystal c5"></span><span class="crystal c6"></span>
+      <span class="grid-glow"></span>
+    </div>
+
+    <button id="logo-badge" class="logo-badge" type="button" aria-label="Arcaea Tools" title="Arcaea Tools">
+      <span>A</span>
+    </button>
+
+    <main id="panel" class="panel" aria-label="Arcaea Tools 面板">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-bar"></span>
+          <h1>ARCAEA TOOLS</h1>
+          <span class="ver">0.4.32 <em>· iOS SIM</em></span>
+        </div>
+        <div class="top-actions">
+          <span class="chip">离线模拟</span>
+          <button id="hide-panel-btn" class="hide-btn" type="button" title="隐藏面板（切回前台恢复）">隐藏</button>
+        </div>
+      </header>
+
+      <nav id="tabs" class="tabs" aria-label="功能页签">
+        <button type="button" class="tab active" data-tab="play">演奏</button>
+        <button type="button" class="tab" data-tab="range">判定范围</button>
+        <button type="button" class="tab" data-tab="ladder">爬梯子</button>
+        <button type="button" class="tab" data-tab="shards">残片</button>
+        <button type="button" class="tab" data-tab="look">外观</button>
+        <button type="button" class="tab" data-tab="settings">设置</button>
+      </nav>
+
+      <div id="tab-body" class="tab-body">
+        <!-- ================= 演奏 ================= -->
+        <section class="tab-panel active" data-panel="play">
+          <div class="play-grid">
+            <div class="left-col">
+              <section class="card">
+                <div class="card-head">
+                  <h2>演奏模式</h2>
+                  <span class="tiny-tag" id="mode-hint">模拟分布</span>
+                </div>
+                <div id="mode-seg" class="seg three">
+                  <button type="button" data-mode="manual">手动</button>
+                  <button type="button" data-mode="allPM">全 PM</button>
+                  <button type="button" data-mode="custom">自定义</button>
+                </div>
+                <p id="mode-note" class="card-note">用下方「自定义判定」的数量/百分比模拟整曲结果。</p>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>自定义判定</h2>
+                  <div id="dist-seg" class="seg mini">
+                    <button type="button" data-dist="amount">数量</button>
+                    <button type="button" data-dist="percent">百分比</button>
+                  </div>
+                </div>
+                <div class="note-row">
+                  <label for="total-notes">整曲音符数</label>
+                  <input id="total-notes" class="num-input" type="number" min="1" max="99999" step="1" inputmode="numeric" value="1000">
+                  <span class="unit">个</span>
+                </div>
+                <div class="judge-rows">
+                  <div class="judge-row jp">
+                    <span class="dot"></span><label for="cnt-maxPure">大 PURE</label>
+                    <input id="cnt-maxPure" class="num-input" type="number" min="0" step="1" inputmode="numeric" value="980">
+                    <span class="unit" data-unit="dist">个</span>
+                  </div>
+                  <div class="judge-row pu">
+                    <span class="dot"></span><label for="cnt-pure">小 PURE</label>
+                    <input id="cnt-pure" class="num-input" type="number" min="0" step="1" inputmode="numeric" value="15">
+                    <span class="unit" data-unit="dist">个</span>
+                  </div>
+                  <div class="judge-row fa">
+                    <span class="dot"></span><label for="cnt-far">FAR</label>
+                    <input id="cnt-far" class="num-input" type="number" min="0" step="1" inputmode="numeric" value="4">
+                    <span class="unit" data-unit="dist">个</span>
+                  </div>
+                  <div class="judge-row lo">
+                    <span class="dot"></span><label for="cnt-lost">LOST</label>
+                    <input id="cnt-lost" class="num-input" type="number" min="0" step="1" inputmode="numeric" value="1">
+                    <span class="unit" data-unit="dist">个</span>
+                  </div>
+                </div>
+                <div id="dist-warning" class="warn" hidden></div>
+              </section>
+
+              <section class="card range-summary">
+                <div class="card-head">
+                  <h2>判定范围</h2>
+                  <span class="tiny-tag">当前生效</span>
+                </div>
+                <p class="card-note">Arcaea 默认：MAX PURE ±25 · PURE ±50 · FAR ±100 · LOST ±120 ms</p>
+                <div id="range-chips" class="range-chips"></div>
+                <button id="goto-range" class="link-btn" type="button">修改判定范围 →</button>
+              </section>
+            </div>
+
+            <aside class="right-col">
+              <section class="card results">
+                <div class="results-head">
+                  <span class="title">预计结果</span>
+                  <span id="result-status" class="status-pill">自定义</span>
+                </div>
+                <div id="predicted-list" class="stat-list">
+                  <div class="stat-row jp"><span class="stat-name">大 PURE</span><span class="pred-val" data-pred="maxPure">980</span><span class="real-val" data-real="maxPure">—</span></div>
+                  <div class="stat-row pu"><span class="stat-name">小 PURE</span><span class="pred-val" data-pred="pure">15</span><span class="real-val" data-real="pure">—</span></div>
+                  <div class="stat-row fa"><span class="stat-name">FAR</span><span class="pred-val" data-pred="far">4</span><span class="real-val" data-real="far">—</span></div>
+                  <div class="stat-row lo"><span class="stat-name">LOST</span><span class="pred-val" data-pred="lost">1</span><span class="real-val" data-real="lost">—</span></div>
+                </div>
+                <div class="stat-caption">
+                  <span>预计</span><span>实时单键</span>
+                </div>
+                <div class="divider"></div>
+                <div class="single-head">
+                  <span class="title">单键判定</span>
+                  <button id="reset-offset" class="text-btn" type="button">归零</button>
+                </div>
+                <div id="single-label" class="single-label jp">MAX PURE</div>
+                <div id="single-offset" class="single-offset">偏移 +0 ms · JUST</div>
+                <div class="offset-wrap">
+                  <input id="offset-slider" type="range" min="-200" max="200" step="1" value="0" aria-label="击中偏移毫秒">
+                  <div class="offset-scale"><span>-200</span><span>过早</span><span>0</span><span>过晚</span><span>+200</span></div>
+                </div>
+                <div id="bandviz" class="bandviz" aria-hidden="true">
+                  <span class="bv max"></span><span class="bv pure"></span><span class="bv far"></span><span class="bv lost"></span>
+                  <i class="bv-marker"></i>
+                </div>
+                <div class="quick-offsets" id="quick-offsets">
+                  <button type="button" data-offset="-150">-150</button>
+                  <button type="button" data-offset="-50">-50</button>
+                  <button type="button" data-offset="-25">-25</button>
+                  <button type="button" data-offset="0">0</button>
+                  <button type="button" data-offset="25">+25</button>
+                  <button type="button" data-offset="50">+50</button>
+                  <button type="button" data-offset="100">+100</button>
+                  <button type="button" data-offset="150">+150</button>
+                </div>
+                <div class="result-foot">
+                  <span id="pred-foot">整曲 1000 音符</span>
+                  <span id="window-foot">±25 / ±50 / ±100 / ±120 ms</span>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= 判定范围 ================= -->
+        <section class="tab-panel" data-panel="range">
+          <div class="range-grid">
+            <section class="card">
+              <div class="card-head">
+                <h2>修改判定范围</h2>
+                <span class="tiny-tag">实时生效于模拟</span>
+              </div>
+              <p class="lead">默认值与 Arcaea 一致（MAX PURE ±25 / PURE ±50 / FAR ±100 / LOST ±120 ms）。拖动滑块或直接输入毫秒，例如把 MAX PURE 从 ±25 改成 ±40。</p>
+              <div class="preset-row" id="preset-row">
+                <button type="button" class="preset-btn" data-preset="default">原版 25/50/100/120</button>
+                <button type="button" class="preset-btn" data-preset="maxPure40">MAX PURE ±40 → 40/65/110/140</button>
+                <button type="button" class="preset-btn" data-preset="wide">宽判 40/80/140/180</button>
+                <button type="button" class="preset-btn" data-preset="strict">严判 15/35/70/95</button>
+              </div>
+              <div id="range-visual" class="range-visual" aria-hidden="true">
+                <span class="rv lost"></span><span class="rv far"></span><span class="rv pure"></span><span class="rv max"></span><i class="rv-center"></i>
+              </div>
+              <div class="range-list">
+                <div class="range-row rp">
+                  <div class="rr-label"><span class="dot"></span><label for="range-maxPure">MAX PURE</label><small>MAX PURE ± 范围</small></div>
+                  <input id="range-maxPure" class="range-slider" type="range" min="5" max="150" step="1" value="25">
+                  <div class="rr-num"><span>±</span><input id="num-maxPure" type="number" min="5" max="150" step="1" inputmode="numeric" value="25"><span>ms</span></div>
+                </div>
+                <div class="range-row ru">
+                  <div class="rr-label"><span class="dot"></span><label for="range-pure">PURE</label><small>PURE 的外边界</small></div>
+                  <input id="range-pure" class="range-slider" type="range" min="6" max="200" step="1" value="50">
+                  <div class="rr-num"><span>±</span><input id="num-pure" type="number" min="6" max="200" step="1" inputmode="numeric" value="50"><span>ms</span></div>
+                </div>
+                <div class="range-row rf">
+                  <div class="rr-label"><span class="dot"></span><label for="range-far">FAR</label><small>FAR 的外边界</small></div>
+                  <input id="range-far" class="range-slider" type="range" min="7" max="250" step="1" value="100">
+                  <div class="rr-num"><span>±</span><input id="num-far" type="number" min="7" max="250" step="1" inputmode="numeric" value="100"><span>ms</span></div>
+                </div>
+                <div class="range-row rl">
+                  <div class="rr-label"><span class="dot"></span><label for="range-lost">LOST</label><small>LOST 的外边界</small></div>
+                  <input id="range-lost" class="range-slider" type="range" min="8" max="300" step="1" value="120">
+                  <div class="rr-num"><span>±</span><input id="num-lost" type="number" min="8" max="300" step="1" inputmode="numeric" value="120"><span>ms</span></div>
+                </div>
+              </div>
+              <div id="range-warning" class="warn" hidden></div>
+              <div class="range-actions">
+                <button id="apply-range" class="primary-btn" type="button">应用并保存</button>
+                <button id="reset-range" class="secondary-btn" type="button">恢复默认</button>
+              </div>
+            </section>
+
+            <section class="card rules-card">
+              <h2>Arcaea 判定说明</h2>
+              <p class="card-note">单音符判定分 PURE / FAR / LOST 三种；其中 PURE 再分 MAX PURE 与 PURE。</p>
+              <ul class="rules-list">
+                <li><b class="jp">MAX PURE / PURE</b><span>默认 50ms 内取得 PURE；其中 Tap 音符在 25ms 内为 MAX PURE，25–50ms 为 PURE。地面 Hold 与天空 Arc 击中为 MAX PURE。</span></li>
+                <li><b class="fa">FAR</b><span>击中误差在 50–100ms 取得；地面 Hold 和天空 Arc 没有 FAR 判定（本模拟器按统一窗口近似）。</span></li>
+                <li><b class="lo">LOST</b><span>在 +100–120ms 之间击中获得 LOST，未击中亦然；击过早不会被反应。</span></li>
+              </ul>
+              <div class="mono-table">
+                <div><span>MAX PURE</span><b id="rule-maxPure">±25 ms</b></div>
+                <div><span>PURE</span><b id="rule-pure">±50 ms</b></div>
+                <div><span>FAR</span><b id="rule-far">±100 ms</b></div>
+                <div><span>LOST</span><b id="rule-lost">±120 ms</b></div>
+              </div>
+              <p class="fine-print">模拟器说明：阈值严格递增（MAX PURE &lt; PURE &lt; FAR &lt; LOST）；超出 LOST 的过晚/未击记 LOST，过早记「过早未反应」。本版本是离线判定模拟，不改写 Arcaea 本体成绩或服务器数据。</p>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================= 爬梯子 ================= -->
+        <section class="tab-panel" data-panel="ladder">
+          <section class="card placeholder-card">
+            <div class="placeholder-mark">A</div>
+            <div>
+              <h2>爬梯子</h2>
+              <p>当前 iOS 模拟版先专注「判定范围 + 模拟判定」。爬梯子需要完整的 World 地图/体力/步数数据，本次没有接入，避免给出错误计算。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= 残片 ================= -->
+        <section class="tab-panel" data-panel="shards">
+          <section class="card placeholder-card">
+            <div class="placeholder-mark">A</div>
+            <div>
+              <h2>残片</h2>
+              <p>残片计算需要绑定你当前的 Arcaea 存档与曲包/搭档数据；模拟版不读取游戏存档，所以这里先留空，不做假数据。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= 外观 ================= -->
+        <section class="tab-panel" data-panel="look">
+          <div class="look-grid">
+            <section class="card">
+              <h2>外观</h2>
+              <p class="card-note">调整面板强调色与面板透明度，设置会自动保存在本机。</p>
+              <div class="look-row">
+                <span>强调色</span>
+                <div class="swatches" id="accent-swatches">
+                  <button type="button" class="swatch purple" data-accent="purple" aria-label="紫色"></button>
+                  <button type="button" class="swatch blue" data-accent="blue" aria-label="青蓝"></button>
+                  <button type="button" class="swatch rose" data-accent="rose" aria-label="玫红"></button>
+                  <button type="button" class="swatch mint" data-accent="mint" aria-label="薄荷"></button>
+                </div>
+              </div>
+              <div class="look-row">
+                <span>面板透明度</span>
+                <input id="panel-opacity" type="range" min="80" max="100" step="1" value="100">
+                <b id="panel-opacity-val">100%</b>
+              </div>
+            </section>
+            <section class="card preview-card">
+              <h2>预览</h2>
+              <div class="mini-panel">
+                <div class="mini-bar"></div>
+                <div><b>ARCAEA TOOLS</b><span>判定范围 · 模拟</span></div>
+                <span class="mini-chip">MAX PURE ±<span id="preview-max">25</span></span>
+              </div>
+              <p class="fine-print">隐藏按钮在面板右上角。隐藏后切到后台再回前台，面板会自动恢复（类似 PJSKCN 的隐藏行为）。</p>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================= 设置 ================= -->
+        <section class="tab-panel" data-panel="settings">
+          <div class="look-grid">
+            <section class="card">
+              <h2>设置</h2>
+              <div class="settings-list">
+                <button id="settings-hide" class="settings-item" type="button"><span>隐藏面板</span><small>切回前台恢复</small></button>
+                <button id="settings-reset-range" class="settings-item" type="button"><span>恢复默认判定范围</span><small>25 / 50 / 100 / 120 ms</small></button>
+                <button id="settings-reset-all" class="settings-item danger" type="button"><span>重置全部设置</span><small>判定范围 / 分布 / 外观</small></button>
+              </div>
+              <p class="status-line" id="save-line">方案已保存到本机 localStorage</p>
+            </section>
+            <section class="card">
+              <h2>关于</h2>
+              <p class="card-note">Arcaea Tools · iOS 判定模拟版 0.4.32。</p>
+              <p class="card-note">核心是 PJSK 风格的数据驱动判定：把 MAX PURE / PURE / FAR / LOST 作为可配置窗口，离线按偏移分类并模拟整曲分布。</p>
+              <p class="fine-print">本项目是独立离线模拟器，不是 Arcaea 或 Arcaea Tools 官方应用；不会修改 Arcaea 本体、存档或线上成绩。默认阈值参考 Arcaea 公开规则（MAX PURE ±25 / PURE ±50 / FAR ±100 / LOST ±120 ms）。</p>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span id="save-state">方案已保存</span>
+        <span class="footer-right"><span id="footer-window">±25 / ±50 / ±100 / ±120 ms</span><button id="footer-hide" type="button">隐藏面板</button></span>
+      </footer>
+    </main>
+
+    <div id="hidden-hint" class="hidden-hint" hidden>
+      <div class="hidden-dot">A</div>
+      <p>面板已隐藏</p><small>切到后台再切回本应用，面板会恢复显示</small>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <script src="judge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
