@@ -1,0 +1,57 @@
+name: Build ArcDirectCrack dylib
+
+on:
+  push:
+    paths:
+      - 'crack/**'
+      - '.github/workflows/build-crack.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      THEOS: ${{ github.workspace }}/theos
+      THEOS_SDK: iPhoneOS14.5.sdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: brew install ldid xz coreutils
+      - name: Cache Theos
+        id: cache-theos
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.THEOS }}
+          key: theos-arc-tools-native
+      - name: Clone Theos
+        if: steps.cache-theos.outputs.cache-hit != 'true'
+        run: git clone --recursive https://github.com/theos/theos.git "$THEOS"
+      - name: Cache SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.THEOS }}/sdks/${{ env.THEOS_SDK }}
+          key: sdk-14.5-arc-tools
+      - name: Download iOS SDK
+        if: steps.cache-sdk.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$THEOS/sdks"
+          curl -L -o /tmp/sdk.tar.xz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS14.5.sdk.tar.xz
+          tar -xJf /tmp/sdk.tar.xz -C "$THEOS/sdks"
+      - name: Build ArcDirectCrack
+        run: |
+          make -C crack clean
+          make -C crack
+          mkdir -p out-crack
+          DYLIB="$(find crack/.theos/obj -name 'ArcDirectCrack.dylib' -not -path '*.dSYM*' | head -n1)"
+          test -n "$DYLIB"
+          cp "$DYLIB" out-crack/libArcDirectCrack.dylib
+          install_name_tool -id @rpath/libArcDirectCrack.dylib out-crack/libArcDirectCrack.dylib
+          ldid -S out-crack/libArcDirectCrack.dylib
+          file out-crack/libArcDirectCrack.dylib
+          otool -L out-crack/libArcDirectCrack.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArcDirectCrack-dylib
+          path: out-crack/libArcDirectCrack.dylib
+          if-no-files-found: error
